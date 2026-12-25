@@ -693,7 +693,7 @@ def timeout_payload(data: dict[str, Any]) -> dict[str, Any]:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "CustomFish/3.0"
+    server_version = "CustomFish/4.1.0"
 
     def log_message(self, fmt: str, *args: Any) -> None:
         pass
@@ -726,7 +726,7 @@ class Handler(BaseHTTPRequestHandler):
             info: dict[str, Any] = {
                 "categories": [CATEGORIES[k] for k in CATEGORY_ORDER],
                 "summary_order": [CATEGORIES[k] for k in SUMMARY_ORDER],
-                "version": "3.0",
+                "version": "4.1.0",
             }
             try:
                 with ENGINE_LOCK:
@@ -738,7 +738,7 @@ class Handler(BaseHTTPRequestHandler):
                 info.update({"ok": False, "error": "Stockfish başlatılamadı: " + str(e)})
             self._json(info)
         elif path == "/api/health":
-            self._json({"ok": True, "version": "3.0"})
+            self._json({"ok": True, "version": "4.1.0"})
         elif path == "/api/openings":
             self._json({"ok": True, "openings": openings_payload(), "count": len(openings_payload())})
         elif path == "/api/stats":
@@ -937,7 +937,7 @@ INDEX_HTML = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CustomFish v4 — Özel Satranç Motoru</title>
+<title>CustomFish v4.1</title>
 <style>
 :root{
   --bg:#262421; --panel:#302e2b; --panel2:#3a3734; --line:#3d3a36;
@@ -1118,19 +1118,21 @@ input[type=range]{flex:1;accent-color:var(--accent)}
 .eloDelta{font-weight:800;margin:4px 0 10px}
 .eloDelta.up{color:#81b64c}.eloDelta.down{color:#ff6b63}
 
+#langSelect{background:#262421;color:#fff;border:1px solid #3d3a36;border-radius:6px;padding:4px 6px;font-size:13px}
 </style>
 </head>
 <body>
 <header class="appbar">
-  <div class="logo">Custom<span>Fish</span><small>v3</small></div>
-  <div id="engineBadge">Motor yükleniyor…</div>
+  <div class="logo">Custom<span>Fish</span><small>v4.1</small></div>
+  <div id="engineBadge" data-i18n="engineLoading">Motor yükleniyor…</div>
   <div class="grow"></div>
-  <button id="soundToggle" type="button">Ses Açık</button>
-  <div class="small">1–3600 ELO · Chess.com hamle sınıflandırması · WTS STUDIOS</div>
+  <select id="langSelect" aria-label="Dil" title="Dil"></select>
+  <button id="soundToggle" type="button" data-i18n="soundOn">Ses Açık</button>
+  <div class="small" data-i18n="tagline">1–3600 ELO · Chess.com hamle sınıflandırması · WTS STUDIOS</div>
 </header>
 <main class="layout">
   <section class="boardCol">
-    <div class="clockbar" id="topClockBar"><span class="clockName" id="topClockName">Rakip</span><span class="eloBadge" id="topEloBadge"></span><span class="clockTime" id="topClock">∞</span></div>
+    <div class="clockbar" id="topClockBar"><span class="clockName" id="topClockName" data-i18n="opponent">Rakip</span><span class="eloBadge" id="topEloBadge"></span><span class="clockTime" id="topClock">∞</span></div>
     <div class="boardWrap">
       <div class="evalbar" id="evalbar"><div class="w" id="evalw" style="height:50%"></div><div class="lbl" id="evallbl">0.0</div></div>
       <div class="boardShell bt-walnut" id="boardShell">
@@ -1140,15 +1142,15 @@ input[type=range]{flex:1;accent-color:var(--accent)}
         <div class="promo" id="promoBox"></div>
       </div>
     </div>
-    <div class="clockbar" id="botClockBar"><span class="clockName" id="botClockName">Sen</span><span class="eloBadge" id="botEloBadge"></span><span class="clockTime" id="botClock">∞</span></div>
+    <div class="clockbar" id="botClockBar"><span class="clockName" id="botClockName" data-i18n="you">Sen</span><span class="eloBadge" id="botEloBadge"></span><span class="clockTime" id="botClock">∞</span></div>
     <div class="playerbar"><span id="openingName" class="small"></span></div>
     <div class="reviewbar" id="reviewBar">
-      <button id="revStart" title="Başa">|&lt;</button>
-      <button id="revPrev" title="Önceki">&lt;</button>
-      <button id="revNext" title="Sonraki">&gt;</button>
-      <button id="revEnd" title="Sona">&gt;|</button>
-      <button id="reviewAnalyze" class="primary">Analiz Et</button>
-      <button id="backToLive">Oyuna Dön</button>
+      <button id="revStart" data-i18n-title="toStart" title="Başa">|&lt;</button>
+      <button id="revPrev" data-i18n-title="prev" title="Önceki">&lt;</button>
+      <button id="revNext" data-i18n-title="next" title="Sonraki">&gt;</button>
+      <button id="revEnd" data-i18n-title="toEnd" title="Sona">&gt;|</button>
+      <button id="reviewAnalyze" class="primary" data-i18n="analyze">Analiz Et</button>
+      <button id="backToLive" data-i18n="backToGame">Oyuna Dön</button>
       <span id="reviewLabel" class="small"></span>
     </div>
     <div id="evalGraph" class="evalGraph"></div>
@@ -1156,64 +1158,64 @@ input[type=range]{flex:1;accent-color:var(--accent)}
   </section>
   <aside class="side">
     <div class="tabs">
-      <button data-tab="oyun" class="on">Oyun</button>
-      <button data-tab="analiz">Analiz</button>
-      <button data-tab="temalar">Temalar</button>
-      <button data-tab="kayitlar">Kayıtlı Oyunlar</button>
-      <button data-tab="istatistik">İstatistikler</button>
+      <button data-tab="oyun" class="on" data-i18n="tabPlay">Oyun</button>
+      <button data-tab="analiz" data-i18n="tabAnalysis">Analiz</button>
+      <button data-tab="temalar" data-i18n="tabThemes">Temalar</button>
+      <button data-tab="kayitlar" data-i18n="tabSaved">Kayıtlı Oyunlar</button>
+      <button data-tab="istatistik" data-i18n="tabStats">İstatistikler</button>
     </div>
     <div class="tabpane on" id="tab-oyun">
       <div class="card">
-        <h2>Süreli Mod</h2>
+        <h2 data-i18n="timedMode">Süreli Mod</h2>
         <div class="tcGrid" id="tcPresets"></div>
         <div class="row" style="margin-top:8px">
-          <label class="small">Özel Süre</label>
-          <input type="number" id="tcMin" min="0.5" max="180" step="0.5" value="5" style="width:72px" title="Dakika">
-          <span class="small">Dakika</span>
-          <input type="number" id="tcInc" min="0" max="60" step="1" value="1" style="width:64px" title="Ekleme (sn)">
-          <span class="small">Ekleme (sn)</span>
-          <button id="tcCustom">Uygula</button>
+          <label class="small" data-i18n="customTime">Özel Süre</label>
+          <input type="number" id="tcMin" min="0.5" max="180" step="0.5" value="5" style="width:72px" data-i18n-title="minutes" title="Dakika">
+          <span class="small" data-i18n="minutes">Dakika</span>
+          <input type="number" id="tcInc" min="0" max="60" step="1" value="1" style="width:64px" data-i18n-title="increment" title="Ekleme (sn)">
+          <span class="small" data-i18n="increment">Ekleme (sn)</span>
+          <button id="tcCustom" data-i18n="apply">Uygula</button>
         </div>
         <div class="small" id="tcLabel" style="margin-top:6px">Süresiz · Derecesiz</div>
       </div>
       <div class="card">
-        <h2>Açılış Seçici</h2>
-        <input type="search" id="openingSearch" placeholder="Açılış ara: İtalyan, Sicilya, ECO…" style="width:100%">
+        <h2 data-i18n="openingPicker">Açılış Seçici</h2>
+        <input type="search" id="openingSearch" data-i18n-placeholder="searchOpenings" placeholder="Açılış ara: İtalyan, Sicilya, ECO…" style="width:100%">
         <div id="openingList"></div>
       </div>
       <div class="card">
-        <h2>Oyun</h2>
+        <h2 data-i18n="game">Oyun</h2>
         <div class="row">
-          <button id="newGame" class="primary">Yeni Oyun</button>
-          <button id="restartGame">Yeniden Başlat</button>
-          <button id="saveGame">Oyunu Kaydet</button>
-          <button id="resignBtn">Terk Et</button>
-          <button id="drawBtn">Beraberlik Teklif Et</button>
-          <button id="undo">Geri Al</button>
-          <button id="flip">Tahtayı Çevir</button>
+          <button id="newGame" class="primary" data-i18n="newGame">Yeni Oyun</button>
+          <button id="restartGame" data-i18n="restart">Yeniden Başlat</button>
+          <button id="saveGame" data-i18n="saveGame">Oyunu Kaydet</button>
+          <button id="resignBtn" data-i18n="resign">Terk Et</button>
+          <button id="drawBtn" data-i18n="offerDraw">Beraberlik Teklif Et</button>
+          <button id="undo" data-i18n="undo">Geri Al</button>
+          <button id="flip" data-i18n="flip">Tahtayı Çevir</button>
         </div>
         <div class="row" style="margin-top:6px">
-          <span class="small">Sen:</span>
-          <button id="sideW" class="active">Beyaz</button>
-          <button id="sideB">Siyah</button>
-          <button id="playEngine">Motoru Oynat</button>
+          <span class="small" data-i18n="you">Sen</span>
+          <button id="sideW" class="active" data-i18n="white">Beyaz</button>
+          <button id="sideB" data-i18n="black">Siyah</button>
+          <button id="playEngine" data-i18n="playEngine">Motoru Oynat</button>
         </div>
         <div class="row" style="margin-top:6px">
           <input type="text" id="fenIn" placeholder="FEN" style="flex:1;min-width:120px">
-          <button id="fenLoad">FEN Yükle</button>
-          <button id="fenCopy">FEN Kopyala</button>
-          <button id="pgnCopy">PGN Kopyala</button>
+          <button id="fenLoad" data-i18n="loadFen">FEN Yükle</button>
+          <button id="fenCopy" data-i18n="copyFen">FEN Kopyala</button>
+          <button id="pgnCopy" data-i18n="copyPgn">PGN Kopyala</button>
         </div>
       </div>
       <div class="card">
-        <h2>Hamle Listesi</h2>
+        <h2 data-i18n="moveList">Hamle Listesi</h2>
         <div id="moveList"></div>
       </div>
       <div class="card">
-        <h2>Sınıflandırma</h2>
+        <h2 data-i18n="classification">Sınıflandırma</h2>
         <div class="accrow">
-          <div class="acc"><span>Beyaz Doğruluk</span><b id="accW">—</b></div>
-          <div class="acc"><span>Siyah Doğruluk</span><b id="accB">—</b></div>
+          <div class="acc"><span data-i18n="whiteAcc">Beyaz Doğruluk</span><b id="accW">—</b></div>
+          <div class="acc"><span data-i18n="blackAcc">Siyah Doğruluk</span><b id="accB">—</b></div>
         </div>
         <table class="sumtable" id="sumTable"></table>
       </div>
@@ -1228,28 +1230,28 @@ input[type=range]{flex:1;accent-color:var(--accent)}
         <div class="row" style="margin-top:6px" id="presets"></div>
       </div>
       <div class="card">
-        <h2>Hamle Önceliği</h2>
+        <h2 data-i18n="movePriority">Hamle Önceliği</h2>
         <div class="chips" id="chips"></div>
-        <div class="small" style="margin-top:6px">Tıkla: listeye ekle/çıkar. Çift tıkla: sadece o türü seç.</div>
+        <div class="small" style="margin-top:6px" data-i18n="priorityHint">Tıkla: listeye ekle/çıkar. Çift tıkla: sadece o türü seç.</div>
         <ol class="prio" id="prioList"></ol>
         <div class="row" style="margin-top:8px">
-          <button id="analyze" class="primary">Motoru Analiz Et / Öner</button>
-          <button id="resetPrio">Doğal (Auto)</button>
+          <button id="analyze" class="primary" data-i18n="analyzeSuggest">Motoru Analiz Et / Öner</button>
+          <button id="resetPrio" data-i18n="naturalAuto">Doğal (Auto)</button>
         </div>
         <div id="explain"></div>
       </div>
       <div class="card">
-        <h2>Aday Hamleler</h2>
-        <div id="cands" class="small">Henüz analiz yok.</div>
+        <h2 data-i18n="candidates">Aday Hamleler</h2>
+        <div id="cands" class="small" data-i18n="noAnalysis">Henüz analiz yok.</div>
       </div>
     </div>
     <div class="tabpane" id="tab-temalar">
       <div class="card">
-        <h2>Tahta Teması</h2>
+        <h2 data-i18n="boardTheme">Tahta Teması</h2>
         <div class="themes" id="boardThemes"></div>
       </div>
       <div class="card">
-        <h2>Taş Teması</h2>
+        <h2 data-i18n="pieceTheme">Taş Teması</h2>
         <div class="pieces" id="pieceThemes"></div>
       </div>
     </div>
@@ -1259,26 +1261,26 @@ input[type=range]{flex:1;accent-color:var(--accent)}
         <div class="eloCards" id="eloCards"></div>
       </div>
       <div class="card">
-        <h2>ELO Geçmişi</h2>
+        <h2 data-i18n="eloHistory">ELO Geçmişi</h2>
         <div class="row" id="chartModes"></div>
         <div id="eloChart" class="eloChart"></div>
       </div>
       <div class="card">
-        <h2>Sonuçlar</h2>
+        <h2 data-i18n="results">Sonuçlar</h2>
         <div class="row" id="statsFilters"></div>
         <div id="statsMetrics" class="small"></div>
         <div id="wdlBar" class="wdlBar"></div>
       </div>
       <div class="card">
-        <h2>Hamle Türleri</h2>
+        <h2 data-i18n="moveTypes">Hamle Türleri</h2>
         <table class="sumtable" id="lifeCats"></table>
-        <div class="row" style="margin-top:8px"><button id="statsReset">İstatistikleri Sıfırla</button></div>
+        <div class="row" style="margin-top:8px"><button id="statsReset" data-i18n="resetStats">İstatistikleri Sıfırla</button></div>
       </div>
     </div>
     <div class="tabpane" id="tab-kayitlar">
       <div class="card">
-        <h2>Kayıtlı Oyunlar</h2>
-        <div id="savedList" class="small">Henüz kayıt yok.</div>
+        <h2 data-i18n="savedGames">Kayıtlı Oyunlar</h2>
+        <div id="savedList" class="small" data-i18n="noSaved">Henüz kayıt yok.</div>
       </div>
     </div>
   </aside>
@@ -1286,19 +1288,19 @@ input[type=range]{flex:1;accent-color:var(--accent)}
 
 <div class="modal" id="gameOverModal" aria-hidden="true">
   <div class="modalBox">
-    <button class="modalX" id="modalClose" type="button" title="Kapat">×</button>
-    <div class="small">Oyun Bitti</div>
-    <h2 id="modalWinner">Berabere</h2>
+    <button class="modalX" id="modalClose" type="button" data-i18n-title="close" title="Kapat">×</button>
+    <div class="small" data-i18n="gameOver">Oyun Bitti</div>
+    <h2 id="modalWinner" data-i18n="draw">Berabere</h2>
     <p id="modalReason"></p>
     <div id="modalElo" class="eloDelta"></div>
     <div class="accrow">
-      <div class="acc"><span>Beyaz Doğruluk</span><b id="modalAccW">—</b></div>
-      <div class="acc"><span>Siyah Doğruluk</span><b id="modalAccB">—</b></div>
+      <div class="acc"><span data-i18n="whiteAcc">Beyaz Doğruluk</span><b id="modalAccW">—</b></div>
+      <div class="acc"><span data-i18n="blackAcc">Siyah Doğruluk</span><b id="modalAccB">—</b></div>
     </div>
     <div class="row modalActions">
-      <button id="modalAnalyze" class="primary">Analiz Et</button>
-      <button id="modalRematch">Rövanş</button>
-      <button id="modalMenu">Ana Menü</button>
+      <button id="modalAnalyze" class="primary" data-i18n="analyze">Analiz Et</button>
+      <button id="modalRematch" data-i18n="rematch">Rövanş</button>
+      <button id="modalMenu" data-i18n="mainMenu">Ana Menü</button>
     </div>
   </div>
 </div>
@@ -1409,6 +1411,194 @@ var CAT_FALLBACK = {
 };
 
 
+
+var LANGS = [
+  {code:"tr", name:"Türkçe"},
+  {code:"en", name:"English"},
+  {code:"ru", name:"Русский"},
+  {code:"es", name:"Español"},
+  {code:"de", name:"Deutsch"},
+  {code:"fr", name:"Français"},
+  {code:"az", name:"Azərbaycanca"},
+  {code:"nl", name:"Nederlands"}
+];
+var uiLang = "tr";
+var I18N = {"tr": {"soundOn": "Ses Açık", "soundOff": "Ses Kapalı", "lang": "Dil", "tagline": "1–3600 ELO · Chess.com hamle sınıflandırması · WTS STUDIOS", "engineLoading": "Motor yükleniyor…", "engineMissing": "Stockfish bulunamadı", "enginePrefix": "Motor", "tabPlay": "Oyun", "tabAnalysis": "Analiz", "tabThemes": "Temalar", "tabSaved": "Kayıtlı Oyunlar", "tabStats": "İstatistikler", "you": "Sen", "opponent": "Rakip", "newGame": "Yeni Oyun", "restart": "Yeniden Başlat", "saveGame": "Oyunu Kaydet", "resign": "Terk Et", "offerDraw": "Beraberlik Teklif Et", "undo": "Geri Al", "flip": "Tahtayı Çevir", "white": "Beyaz", "black": "Siyah", "playEngine": "Motoru Oynat", "loadFen": "FEN Yükle", "copyFen": "FEN Kopyala", "copyPgn": "PGN Kopyala", "timedMode": "Süreli Mod", "customTime": "Özel Süre", "minutes": "Dakika", "increment": "Ekleme (sn)", "apply": "Uygula", "unlimited": "Süresiz", "bullet": "Bullet", "blitz": "Blitz", "classical": "Klasik", "unrated": "Derecesiz", "openingPicker": "Açılış Seçici", "searchOpenings": "Açılış ara: İtalyan, Sicilya, ECO…", "game": "Oyun", "moveList": "Hamle Listesi", "classification": "Sınıflandırma", "whiteAcc": "Beyaz Doğruluk", "blackAcc": "Siyah Doğruluk", "movePriority": "Hamle Önceliği", "priorityHint": "Tıkla: listeye ekle/çıkar. Çift tıkla: sadece o türü seç.", "analyzeSuggest": "Motoru Analiz Et / Öner", "naturalAuto": "Doğal (Auto)", "candidates": "Aday Hamleler", "noAnalysis": "Henüz analiz yok.", "boardTheme": "Tahta Teması", "pieceTheme": "Taş Teması", "eloHistory": "ELO Geçmişi", "results": "Sonuçlar", "moveTypes": "Hamle Türleri", "resetStats": "İstatistikleri Sıfırla", "resetConfirm": "İstatistikler sıfırlansın mı?", "savedGames": "Kayıtlı Oyunlar", "noSaved": "Henüz kayıt yok.", "gameOver": "Oyun Bitti", "draw": "Berabere", "analyze": "Analiz Et", "rematch": "Rövanş", "mainMenu": "Ana Menü", "backToGame": "Oyuna Dön", "close": "Kapat", "queen": "Vezir", "rook": "Kale", "bishop": "Fil", "knight": "At", "peak": "En Yüksek", "gamesWord": "oyun", "total": "Toplam", "winPct": "Galibiyet", "drawPct": "Beraberlik", "lossPct": "Mağlubiyet", "avgAcc": "Ort. doğruluk", "streak": "Seri", "bestStreak": "En iyi seri", "all": "Tümü", "noRated": "Henüz dereceli oyun yok.", "noMoves": "Henüz hamle yok.", "review": "İnceleme", "movesWord": "hamle", "accuracy": "Doğruluk", "inspect": "İncele / Analiz Et", "downloadPgn": "PGN İndir", "del": "Sil", "savedOk": "Oyun kaydedildi.", "copied": "Kopyalandı.", "thinking": "CustomFish düşünüyor…", "analyzing": "Analiz ediliyor…", "analyzingGame": "Oyun analiz ediliyor…", "suggestion": "Öneri", "turnWhite": "Sıra: Beyaz", "turnBlack": "Sıra: Siyah", "resultWord": "Sonuç", "check": "Şah!", "whiteWins": "Beyaz Kazandı", "blackWins": "Siyah Kazandı", "checkmate": "Şah Mat", "stalemate": "Pat", "repetition": "Üç Kez Konum Tekrarı", "fifty": "50 Hamle Kuralı", "insufficient": "Yetersiz Materyal", "resignReason": "Terk", "agreedDraw": "Anlaşmalı Beraberlik", "timeout": "Süre Bitti", "timeoutInsufficient": "Süre Bitti (Yetersiz Materyal)", "drawDeclined": "CustomFish beraberlik teklifini reddetti — oyun devam ediyor.", "drawAccepted": "CustomFish beraberlik teklifini kabul etti.", "invalidFen": "Geçersiz FEN", "up": "Yukarı", "down": "Aşağı", "remove": "Kaldır", "toStart": "Başa", "prev": "Önceki", "next": "Sonraki", "toEnd": "Sona", "book": "Kitap", "noAnalyzeMoves": "Analiz edilecek hamle yok.", "analysisDone": "Analiz tamam.", "savedGame": "Kayıtlı oyun", "standardStart": "Standart Başlangıç", "move": "Hamle", "kind": "Tür", "value": "Değer", "loss": "Kayıp", "auto": "Doğal (ELO'ya göre)", "cat_brilliant": "Harika", "cat_great": "Çok iyi", "cat_complex": "Karmaşık", "cat_book": "Kitap", "cat_best": "En iyi", "cat_excellent": "Mükemmel", "cat_good": "İyi", "cat_inaccuracy": "Yanlışlık", "cat_mistake": "Hata", "cat_miss": "Kaçırılan hamle", "cat_blunder": "Büyük Hata"}, "en": {"soundOn": "Sound On", "soundOff": "Sound Off", "lang": "Language", "tagline": "1–3600 ELO · Chess.com-style move classification · WTS STUDIOS", "engineLoading": "Loading engine…", "engineMissing": "Stockfish not found", "enginePrefix": "Engine", "tabPlay": "Play", "tabAnalysis": "Analysis", "tabThemes": "Themes", "tabSaved": "Saved Games", "tabStats": "Statistics", "you": "You", "opponent": "Opponent", "newGame": "New Game", "restart": "Restart", "saveGame": "Save Game", "resign": "Resign", "offerDraw": "Offer Draw", "undo": "Undo", "flip": "Flip Board", "white": "White", "black": "Black", "playEngine": "Play Engine", "loadFen": "Load FEN", "copyFen": "Copy FEN", "copyPgn": "Copy PGN", "timedMode": "Time Control", "customTime": "Custom Time", "minutes": "Minutes", "increment": "Increment (sec)", "apply": "Apply", "unlimited": "Unlimited", "bullet": "Bullet", "blitz": "Blitz", "classical": "Classical", "unrated": "Unrated", "openingPicker": "Opening Selector", "searchOpenings": "Search openings: Italian, Sicilian, ECO…", "game": "Game", "moveList": "Move List", "classification": "Classification", "whiteAcc": "White Accuracy", "blackAcc": "Black Accuracy", "movePriority": "Move Priority", "priorityHint": "Click: add or remove. Double-click: select only that type.", "analyzeSuggest": "Analyze / Suggest", "naturalAuto": "Natural (Auto)", "candidates": "Candidate Moves", "noAnalysis": "No analysis yet.", "boardTheme": "Board Theme", "pieceTheme": "Piece Theme", "eloHistory": "ELO History", "results": "Results", "moveTypes": "Move Types", "resetStats": "Reset Statistics", "resetConfirm": "Reset statistics?", "savedGames": "Saved Games", "noSaved": "No saved games yet.", "gameOver": "Game Over", "draw": "Draw", "analyze": "Analyze", "rematch": "Rematch", "mainMenu": "Main Menu", "backToGame": "Back to Game", "close": "Close", "queen": "Queen", "rook": "Rook", "bishop": "Bishop", "knight": "Knight", "peak": "Peak", "gamesWord": "games", "total": "Total", "winPct": "Wins", "drawPct": "Draws", "lossPct": "Losses", "avgAcc": "Avg. accuracy", "streak": "Streak", "bestStreak": "Best streak", "all": "All", "noRated": "No rated games yet.", "noMoves": "No moves yet.", "review": "Review", "movesWord": "moves", "accuracy": "Accuracy", "inspect": "Review / Analyze", "downloadPgn": "Download PGN", "del": "Delete", "savedOk": "Game saved.", "copied": "Copied.", "thinking": "CustomFish is thinking…", "analyzing": "Analyzing…", "analyzingGame": "Analyzing game…", "suggestion": "Suggestion", "turnWhite": "Turn: White", "turnBlack": "Turn: Black", "resultWord": "Result", "check": "Check!", "whiteWins": "White Wins", "blackWins": "Black Wins", "checkmate": "Checkmate", "stalemate": "Stalemate", "repetition": "Threefold Repetition", "fifty": "50-Move Rule", "insufficient": "Insufficient Material", "resignReason": "Resignation", "agreedDraw": "Agreed Draw", "timeout": "Timeout", "timeoutInsufficient": "Timeout — Insufficient Material", "drawDeclined": "CustomFish declined the draw offer — the game continues.", "drawAccepted": "CustomFish accepted the draw offer.", "invalidFen": "Invalid FEN", "up": "Up", "down": "Down", "remove": "Remove", "toStart": "Start", "prev": "Previous", "next": "Next", "toEnd": "End", "book": "Book", "noAnalyzeMoves": "No moves to analyze.", "analysisDone": "Analysis complete.", "savedGame": "Saved game", "standardStart": "Standard Start", "move": "Move", "kind": "Type", "value": "Eval", "loss": "Loss", "auto": "Natural (by ELO)", "cat_brilliant": "Brilliant", "cat_great": "Great", "cat_complex": "Complex", "cat_book": "Book", "cat_best": "Best", "cat_excellent": "Excellent", "cat_good": "Good", "cat_inaccuracy": "Inaccuracy", "cat_mistake": "Mistake", "cat_miss": "Miss", "cat_blunder": "Blunder"}, "ru": {"soundOn": "Звук вкл.", "soundOff": "Звук выкл.", "lang": "Язык", "tagline": "1–3600 ELO · классификация ходов в стиле Chess.com · WTS STUDIOS", "engineLoading": "Загрузка движка…", "engineMissing": "Stockfish не найден", "enginePrefix": "Движок", "tabPlay": "Игра", "tabAnalysis": "Анализ", "tabThemes": "Темы", "tabSaved": "Сохранённые партии", "tabStats": "Статистика", "you": "Вы", "opponent": "Соперник", "newGame": "Новая партия", "restart": "Начать заново", "saveGame": "Сохранить партию", "resign": "Сдаться", "offerDraw": "Предложить ничью", "undo": "Отменить", "flip": "Перевернуть доску", "white": "Белые", "black": "Чёрные", "playEngine": "Ход движка", "loadFen": "Загрузить FEN", "copyFen": "Копировать FEN", "copyPgn": "Копировать PGN", "timedMode": "Контроль времени", "customTime": "Своё время", "minutes": "Минуты", "increment": "Добавка (сек)", "apply": "Применить", "unlimited": "Без времени", "bullet": "Пуля", "blitz": "Блиц", "classical": "Классика", "unrated": "Без рейтинга", "openingPicker": "Выбор дебюта", "searchOpenings": "Поиск дебюта: итальянская, сицилианская, ECO…", "game": "Партия", "moveList": "Список ходов", "classification": "Классификация", "whiteAcc": "Точность белых", "blackAcc": "Точность чёрных", "movePriority": "Приоритет ходов", "priorityHint": "Клик: добавить или убрать. Двойной клик: выбрать только этот тип.", "analyzeSuggest": "Анализ / подсказка", "naturalAuto": "Естественный (авто)", "candidates": "Ходы-кандидаты", "noAnalysis": "Анализа пока нет.", "boardTheme": "Тема доски", "pieceTheme": "Тема фигур", "eloHistory": "История ELO", "results": "Результаты", "moveTypes": "Типы ходов", "resetStats": "Сбросить статистику", "resetConfirm": "Сбросить статистику?", "savedGames": "Сохранённые партии", "noSaved": "Сохранённых партий пока нет.", "gameOver": "Партия окончена", "draw": "Ничья", "analyze": "Анализ", "rematch": "Реванш", "mainMenu": "Главное меню", "backToGame": "Вернуться к партии", "close": "Закрыть", "queen": "Ферзь", "rook": "Ладья", "bishop": "Слон", "knight": "Конь", "peak": "Максимум", "gamesWord": "партий", "total": "Всего", "winPct": "Победы", "drawPct": "Ничьи", "lossPct": "Поражения", "avgAcc": "Ср. точность", "streak": "Серия", "bestStreak": "Лучшая серия", "all": "Все", "noRated": "Рейтинговых партий пока нет.", "noMoves": "Ходов пока нет.", "review": "Просмотр", "movesWord": "ходов", "accuracy": "Точность", "inspect": "Просмотр / анализ", "downloadPgn": "Скачать PGN", "del": "Удалить", "savedOk": "Партия сохранена.", "copied": "Скопировано.", "thinking": "CustomFish думает…", "analyzing": "Анализ…", "analyzingGame": "Анализ партии…", "suggestion": "Подсказка", "turnWhite": "Ход: белые", "turnBlack": "Ход: чёрные", "resultWord": "Результат", "check": "Шах!", "whiteWins": "Белые победили", "blackWins": "Чёрные победили", "checkmate": "Мат", "stalemate": "Пат", "repetition": "Троекратное повторение", "fifty": "Правило 50 ходов", "insufficient": "Недостаточно материала", "resignReason": "Сдача", "agreedDraw": "Ничья по соглашению", "timeout": "Время вышло", "timeoutInsufficient": "Время вышло — недостаточно материала", "drawDeclined": "CustomFish отклонил предложение ничьей — партия продолжается.", "drawAccepted": "CustomFish принял предложение ничьей.", "invalidFen": "Неверный FEN", "up": "Вверх", "down": "Вниз", "remove": "Убрать", "toStart": "В начало", "prev": "Назад", "next": "Вперёд", "toEnd": "В конец", "book": "Книга", "noAnalyzeMoves": "Нет ходов для анализа.", "analysisDone": "Анализ завершён.", "savedGame": "Сохранённая партия", "standardStart": "Начальная позиция", "move": "Ход", "kind": "Тип", "value": "Оценка", "loss": "Потеря", "auto": "Естественный (по ELO)", "cat_brilliant": "Блестящий", "cat_great": "Отличный", "cat_complex": "Сложный", "cat_book": "Книга", "cat_best": "Лучший", "cat_excellent": "Превосходный", "cat_good": "Хороший", "cat_inaccuracy": "Неточность", "cat_mistake": "Ошибка", "cat_miss": "Упущенная победа", "cat_blunder": "Зевок"}, "es": {"soundOn": "Sonido activado", "soundOff": "Sonido desactivado", "lang": "Idioma", "tagline": "1–3600 ELO · clasificación de jugadas al estilo Chess.com · WTS STUDIOS", "engineLoading": "Cargando motor…", "engineMissing": "No se encontró Stockfish", "enginePrefix": "Motor", "tabPlay": "Jugar", "tabAnalysis": "Análisis", "tabThemes": "Temas", "tabSaved": "Partidas guardadas", "tabStats": "Estadísticas", "you": "Tú", "opponent": "Rival", "newGame": "Nueva partida", "restart": "Reiniciar", "saveGame": "Guardar partida", "resign": "Rendirse", "offerDraw": "Ofrecer tablas", "undo": "Deshacer", "flip": "Girar tablero", "white": "Blancas", "black": "Negras", "playEngine": "Mover motor", "loadFen": "Cargar FEN", "copyFen": "Copiar FEN", "copyPgn": "Copiar PGN", "timedMode": "Control de tiempo", "customTime": "Tiempo personalizado", "minutes": "Minutos", "increment": "Incremento (s)", "apply": "Aplicar", "unlimited": "Sin tiempo", "bullet": "Bullet", "blitz": "Blitz", "classical": "Clásicas", "unrated": "Sin clasificar", "openingPicker": "Selector de aperturas", "searchOpenings": "Buscar apertura: Italiana, Siciliana, ECO…", "game": "Partida", "moveList": "Lista de jugadas", "classification": "Clasificación", "whiteAcc": "Precisión blancas", "blackAcc": "Precisión negras", "movePriority": "Prioridad de jugadas", "priorityHint": "Clic: añadir o quitar. Doble clic: elegir solo ese tipo.", "analyzeSuggest": "Analizar / sugerir", "naturalAuto": "Natural (Auto)", "candidates": "Jugadas candidatas", "noAnalysis": "Aún no hay análisis.", "boardTheme": "Tema del tablero", "pieceTheme": "Tema de piezas", "eloHistory": "Historial de ELO", "results": "Resultados", "moveTypes": "Tipos de jugada", "resetStats": "Restablecer estadísticas", "resetConfirm": "¿Restablecer las estadísticas?", "savedGames": "Partidas guardadas", "noSaved": "Aún no hay partidas guardadas.", "gameOver": "Fin de la partida", "draw": "Tablas", "analyze": "Analizar", "rematch": "Revancha", "mainMenu": "Menú principal", "backToGame": "Volver a la partida", "close": "Cerrar", "queen": "Dama", "rook": "Torre", "bishop": "Alfil", "knight": "Caballo", "peak": "Máximo", "gamesWord": "partidas", "total": "Total", "winPct": "Victorias", "drawPct": "Tablas", "lossPct": "Derrotas", "avgAcc": "Precisión media", "streak": "Racha", "bestStreak": "Mejor racha", "all": "Todas", "noRated": "Aún no hay partidas clasificadas.", "noMoves": "Aún no hay jugadas.", "review": "Revisión", "movesWord": "jugadas", "accuracy": "Precisión", "inspect": "Revisar / analizar", "downloadPgn": "Descargar PGN", "del": "Eliminar", "savedOk": "Partida guardada.", "copied": "Copiado.", "thinking": "CustomFish está pensando…", "analyzing": "Analizando…", "analyzingGame": "Analizando la partida…", "suggestion": "Sugerencia", "turnWhite": "Turno: blancas", "turnBlack": "Turno: negras", "resultWord": "Resultado", "check": "¡Jaque!", "whiteWins": "Ganan las blancas", "blackWins": "Ganan las negras", "checkmate": "Jaque mate", "stalemate": "Ahogado", "repetition": "Triple repetición", "fifty": "Regla de 50 movimientos", "insufficient": "Material insuficiente", "resignReason": "Abandono", "agreedDraw": "Tablas acordadas", "timeout": "Tiempo agotado", "timeoutInsufficient": "Tiempo agotado — material insuficiente", "drawDeclined": "CustomFish rechazó las tablas — la partida continúa.", "drawAccepted": "CustomFish aceptó las tablas.", "invalidFen": "FEN no válido", "up": "Subir", "down": "Bajar", "remove": "Quitar", "toStart": "Inicio", "prev": "Anterior", "next": "Siguiente", "toEnd": "Final", "book": "Libro", "noAnalyzeMoves": "No hay jugadas para analizar.", "analysisDone": "Análisis terminado.", "savedGame": "Partida guardada", "standardStart": "Posición inicial", "move": "Jugada", "kind": "Tipo", "value": "Evaluación", "loss": "Pérdida", "auto": "Natural (según ELO)", "cat_brilliant": "Brillante", "cat_great": "Genial", "cat_complex": "Compleja", "cat_book": "Libro", "cat_best": "Mejor", "cat_excellent": "Excelente", "cat_good": "Buena", "cat_inaccuracy": "Imprecisión", "cat_mistake": "Error", "cat_miss": "Oportunidad perdida", "cat_blunder": "Error grave"}, "de": {"soundOn": "Ton an", "soundOff": "Ton aus", "lang": "Sprache", "tagline": "1–3600 ELO · Zugklassifizierung im Chess.com-Stil · WTS STUDIOS", "engineLoading": "Engine wird geladen…", "engineMissing": "Stockfish nicht gefunden", "enginePrefix": "Engine", "tabPlay": "Spiel", "tabAnalysis": "Analyse", "tabThemes": "Themen", "tabSaved": "Gespeicherte Partien", "tabStats": "Statistik", "you": "Du", "opponent": "Gegner", "newGame": "Neue Partie", "restart": "Neu starten", "saveGame": "Partie speichern", "resign": "Aufgeben", "offerDraw": "Remis anbieten", "undo": "Zurücknehmen", "flip": "Brett drehen", "white": "Weiß", "black": "Schwarz", "playEngine": "Engine ziehen lassen", "loadFen": "FEN laden", "copyFen": "FEN kopieren", "copyPgn": "PGN kopieren", "timedMode": "Bedenkzeit", "customTime": "Eigene Zeit", "minutes": "Minuten", "increment": "Inkrement (Sek.)", "apply": "Übernehmen", "unlimited": "Ohne Zeit", "bullet": "Bullet", "blitz": "Blitz", "classical": "Klassisch", "unrated": "Ungewertet", "openingPicker": "Eröffnungswahl", "searchOpenings": "Eröffnung suchen: Italienisch, Sizilianisch, ECO…", "game": "Partie", "moveList": "Zugliste", "classification": "Klassifizierung", "whiteAcc": "Genauigkeit Weiß", "blackAcc": "Genauigkeit Schwarz", "movePriority": "Zugpriorität", "priorityHint": "Klick: hinzufügen oder entfernen. Doppelklick: nur diesen Typ wählen.", "analyzeSuggest": "Analysieren / Vorschlag", "naturalAuto": "Natürlich (Auto)", "candidates": "Kandidatenzüge", "noAnalysis": "Noch keine Analyse.", "boardTheme": "Brettdesign", "pieceTheme": "Figurendesign", "eloHistory": "ELO-Verlauf", "results": "Ergebnisse", "moveTypes": "Zugarten", "resetStats": "Statistik zurücksetzen", "resetConfirm": "Statistik zurücksetzen?", "savedGames": "Gespeicherte Partien", "noSaved": "Noch keine gespeicherten Partien.", "gameOver": "Partie beendet", "draw": "Remis", "analyze": "Analysieren", "rematch": "Revanche", "mainMenu": "Hauptmenü", "backToGame": "Zurück zur Partie", "close": "Schließen", "queen": "Dame", "rook": "Turm", "bishop": "Läufer", "knight": "Springer", "peak": "Höchstwert", "gamesWord": "Partien", "total": "Gesamt", "winPct": "Siege", "drawPct": "Remis", "lossPct": "Niederlagen", "avgAcc": "Ø Genauigkeit", "streak": "Serie", "bestStreak": "Beste Serie", "all": "Alle", "noRated": "Noch keine gewerteten Partien.", "noMoves": "Noch keine Züge.", "review": "Ansicht", "movesWord": "Züge", "accuracy": "Genauigkeit", "inspect": "Ansehen / Analysieren", "downloadPgn": "PGN herunterladen", "del": "Löschen", "savedOk": "Partie gespeichert.", "copied": "Kopiert.", "thinking": "CustomFish denkt nach…", "analyzing": "Analyse läuft…", "analyzingGame": "Partie wird analysiert…", "suggestion": "Vorschlag", "turnWhite": "Am Zug: Weiß", "turnBlack": "Am Zug: Schwarz", "resultWord": "Ergebnis", "check": "Schach!", "whiteWins": "Weiß gewinnt", "blackWins": "Schwarz gewinnt", "checkmate": "Schachmatt", "stalemate": "Patt", "repetition": "Dreifache Stellungswiederholung", "fifty": "50-Züge-Regel", "insufficient": "Ungenügendes Material", "resignReason": "Aufgabe", "agreedDraw": "Remis durch Vereinbarung", "timeout": "Zeitüberschreitung", "timeoutInsufficient": "Zeitüberschreitung — ungenügendes Material", "drawDeclined": "CustomFish hat das Remisangebot abgelehnt — die Partie geht weiter.", "drawAccepted": "CustomFish hat das Remisangebot angenommen.", "invalidFen": "Ungültiges FEN", "up": "Hoch", "down": "Runter", "remove": "Entfernen", "toStart": "Anfang", "prev": "Zurück", "next": "Weiter", "toEnd": "Ende", "book": "Buch", "noAnalyzeMoves": "Keine Züge zum Analysieren.", "analysisDone": "Analyse abgeschlossen.", "savedGame": "Gespeicherte Partie", "standardStart": "Grundstellung", "move": "Zug", "kind": "Art", "value": "Bewertung", "loss": "Verlust", "auto": "Natürlich (nach ELO)", "cat_brilliant": "Brillant", "cat_great": "Großartig", "cat_complex": "Komplex", "cat_book": "Buch", "cat_best": "Bester", "cat_excellent": "Ausgezeichnet", "cat_good": "Gut", "cat_inaccuracy": "Ungenauigkeit", "cat_mistake": "Fehler", "cat_miss": "Verpasst", "cat_blunder": "Grober Fehler"}, "fr": {"soundOn": "Son activé", "soundOff": "Son coupé", "lang": "Langue", "tagline": "1–3600 ELO · classification des coups façon Chess.com · WTS STUDIOS", "engineLoading": "Chargement du moteur…", "engineMissing": "Stockfish introuvable", "enginePrefix": "Moteur", "tabPlay": "Jouer", "tabAnalysis": "Analyse", "tabThemes": "Thèmes", "tabSaved": "Parties enregistrées", "tabStats": "Statistiques", "you": "Vous", "opponent": "Adversaire", "newGame": "Nouvelle partie", "restart": "Recommencer", "saveGame": "Enregistrer la partie", "resign": "Abandonner", "offerDraw": "Proposer nulle", "undo": "Annuler", "flip": "Retourner l'échiquier", "white": "Blancs", "black": "Noirs", "playEngine": "Faire jouer le moteur", "loadFen": "Charger FEN", "copyFen": "Copier FEN", "copyPgn": "Copier PGN", "timedMode": "Cadence", "customTime": "Cadence perso", "minutes": "Minutes", "increment": "Incrément (s)", "apply": "Appliquer", "unlimited": "Sans limite", "bullet": "Bullet", "blitz": "Blitz", "classical": "Classique", "unrated": "Non classé", "openingPicker": "Choix d'ouverture", "searchOpenings": "Chercher une ouverture : Italienne, Sicilienne, ECO…", "game": "Partie", "moveList": "Liste des coups", "classification": "Classification", "whiteAcc": "Précision blancs", "blackAcc": "Précision noirs", "movePriority": "Priorité des coups", "priorityHint": "Clic : ajouter ou retirer. Double-clic : ne garder que ce type.", "analyzeSuggest": "Analyser / suggérer", "naturalAuto": "Naturel (Auto)", "candidates": "Coups candidats", "noAnalysis": "Pas encore d'analyse.", "boardTheme": "Thème de l'échiquier", "pieceTheme": "Thème des pièces", "eloHistory": "Historique ELO", "results": "Résultats", "moveTypes": "Types de coups", "resetStats": "Réinitialiser les statistiques", "resetConfirm": "Réinitialiser les statistiques ?", "savedGames": "Parties enregistrées", "noSaved": "Aucune partie enregistrée.", "gameOver": "Partie terminée", "draw": "Nulle", "analyze": "Analyser", "rematch": "Revanche", "mainMenu": "Menu principal", "backToGame": "Retour à la partie", "close": "Fermer", "queen": "Dame", "rook": "Tour", "bishop": "Fou", "knight": "Cavalier", "peak": "Record", "gamesWord": "parties", "total": "Total", "winPct": "Victoires", "drawPct": "Nulles", "lossPct": "Défaites", "avgAcc": "Précision moy.", "streak": "Série", "bestStreak": "Meilleure série", "all": "Toutes", "noRated": "Pas encore de parties classées.", "noMoves": "Pas encore de coups.", "review": "Revue", "movesWord": "coups", "accuracy": "Précision", "inspect": "Revoir / analyser", "downloadPgn": "Télécharger PGN", "del": "Supprimer", "savedOk": "Partie enregistrée.", "copied": "Copié.", "thinking": "CustomFish réfléchit…", "analyzing": "Analyse en cours…", "analyzingGame": "Analyse de la partie…", "suggestion": "Suggestion", "turnWhite": "Trait : blancs", "turnBlack": "Trait : noirs", "resultWord": "Résultat", "check": "Échec !", "whiteWins": "Les blancs gagnent", "blackWins": "Les noirs gagnent", "checkmate": "Échec et mat", "stalemate": "Pat", "repetition": "Triple répétition", "fifty": "Règle des 50 coups", "insufficient": "Matériel insuffisant", "resignReason": "Abandon", "agreedDraw": "Nulle par accord", "timeout": "Temps écoulé", "timeoutInsufficient": "Temps écoulé — matériel insuffisant", "drawDeclined": "CustomFish a refusé la nulle — la partie continue.", "drawAccepted": "CustomFish a accepté la nulle.", "invalidFen": "FEN invalide", "up": "Monter", "down": "Descendre", "remove": "Retirer", "toStart": "Début", "prev": "Précédent", "next": "Suivant", "toEnd": "Fin", "book": "Livre", "noAnalyzeMoves": "Aucun coup à analyser.", "analysisDone": "Analyse terminée.", "savedGame": "Partie enregistrée", "standardStart": "Position initiale", "move": "Coup", "kind": "Type", "value": "Évaluation", "loss": "Perte", "auto": "Naturel (selon l'ELO)", "cat_brilliant": "Brillant", "cat_great": "Excellent coup", "cat_complex": "Complexe", "cat_book": "Livre", "cat_best": "Meilleur", "cat_excellent": "Excellent", "cat_good": "Bon", "cat_inaccuracy": "Imprécision", "cat_mistake": "Erreur", "cat_miss": "Occasion manquée", "cat_blunder": "Gaffe"}, "az": {"soundOn": "Səs açıq", "soundOff": "Səs bağlı", "lang": "Dil", "tagline": "1–3600 ELO · Chess.com üslubunda gediş təsnifatı · WTS STUDIOS", "engineLoading": "Mühərrik yüklənir…", "engineMissing": "Stockfish tapılmadı", "enginePrefix": "Mühərrik", "tabPlay": "Oyun", "tabAnalysis": "Analiz", "tabThemes": "Temalar", "tabSaved": "Saxlanmış oyunlar", "tabStats": "Statistika", "you": "Sən", "opponent": "Rəqib", "newGame": "Yeni oyun", "restart": "Yenidən başlat", "saveGame": "Oyunu saxla", "resign": "Təslim ol", "offerDraw": "Heç-heçə təklif et", "undo": "Geri al", "flip": "Lövhəni çevir", "white": "Ağ", "black": "Qara", "playEngine": "Mühərriki oynat", "loadFen": "FEN yüklə", "copyFen": "FEN kopyala", "copyPgn": "PGN kopyala", "timedMode": "Vaxt rejimi", "customTime": "Xüsusi vaxt", "minutes": "Dəqiqə", "increment": "Əlavə (san)", "apply": "Tətbiq et", "unlimited": "Vaxtsız", "bullet": "Bullet", "blitz": "Blits", "classical": "Klassik", "unrated": "Reytinqsiz", "openingPicker": "Debüt seçimi", "searchOpenings": "Debüt axtar: İtalyan, Siciliya, ECO…", "game": "Oyun", "moveList": "Gediş siyahısı", "classification": "Təsnifat", "whiteAcc": "Ağ dəqiqlik", "blackAcc": "Qara dəqiqlik", "movePriority": "Gediş prioriteti", "priorityHint": "Klik: siyahıya əlavə et/çıxar. İkiqat klik: yalnız bu növü seç.", "analyzeSuggest": "Analiz et / təklif et", "naturalAuto": "Təbii (Auto)", "candidates": "Namizəd gedişlər", "noAnalysis": "Hələ analiz yoxdur.", "boardTheme": "Lövhə teması", "pieceTheme": "Fiqur teması", "eloHistory": "ELO tarixçəsi", "results": "Nəticələr", "moveTypes": "Gediş növləri", "resetStats": "Statistikanı sıfırla", "resetConfirm": "Statistika sıfırlansın?", "savedGames": "Saxlanmış oyunlar", "noSaved": "Hələ saxlanmış oyun yoxdur.", "gameOver": "Oyun bitdi", "draw": "Heç-heçə", "analyze": "Analiz et", "rematch": "Revanş", "mainMenu": "Əsas menyu", "backToGame": "Oyuna qayıt", "close": "Bağla", "queen": "Vəzir", "rook": "Top", "bishop": "Fil", "knight": "At", "peak": "Ən yüksək", "gamesWord": "oyun", "total": "Cəmi", "winPct": "Qələbə", "drawPct": "Heç-heçə", "lossPct": "Məğlubiyyət", "avgAcc": "Ort. dəqiqlik", "streak": "Seriya", "bestStreak": "Ən yaxşı seriya", "all": "Hamısı", "noRated": "Hələ reytinqli oyun yoxdur.", "noMoves": "Hələ gediş yoxdur.", "review": "Baxış", "movesWord": "gediş", "accuracy": "Dəqiqlik", "inspect": "Bax / analiz et", "downloadPgn": "PGN endir", "del": "Sil", "savedOk": "Oyun saxlanıldı.", "copied": "Kopyalandı.", "thinking": "CustomFish düşünür…", "analyzing": "Analiz edilir…", "analyzingGame": "Oyun analiz edilir…", "suggestion": "Təklif", "turnWhite": "Növbə: Ağ", "turnBlack": "Növbə: Qara", "resultWord": "Nəticə", "check": "Şah!", "whiteWins": "Ağ qalib gəldi", "blackWins": "Qara qalib gəldi", "checkmate": "Mat", "stalemate": "Pat", "repetition": "Üç dəfə təkrar", "fifty": "50 gediş qaydası", "insufficient": "Kifayət qədər material yoxdur", "resignReason": "Təslim", "agreedDraw": "Razılaşdırılmış heç-heçə", "timeout": "Vaxt bitdi", "timeoutInsufficient": "Vaxt bitdi — kifayət qədər material yoxdur", "drawDeclined": "CustomFish heç-heçə təklifini rədd etdi — oyun davam edir.", "drawAccepted": "CustomFish heç-heçə təklifini qəbul etdi.", "invalidFen": "Yanlış FEN", "up": "Yuxarı", "down": "Aşağı", "remove": "Sil", "toStart": "Əvvəl", "prev": "Əvvəlki", "next": "Növbəti", "toEnd": "Son", "book": "Kitab", "noAnalyzeMoves": "Analiz üçün gediş yoxdur.", "analysisDone": "Analiz tamamlandı.", "savedGame": "Saxlanmış oyun", "standardStart": "Standart başlanğıc", "move": "Gediş", "kind": "Növ", "value": "Qiymət", "loss": "İtki", "auto": "Təbii (ELO-ya görə)", "cat_brilliant": "Parlaq", "cat_great": "Əla", "cat_complex": "Mürəkkəb", "cat_book": "Kitab", "cat_best": "Ən yaxşı", "cat_excellent": "Mükəmməl", "cat_good": "Yaxşı", "cat_inaccuracy": "Qeyri-dəqiqlik", "cat_mistake": "Səhv", "cat_miss": "Buraxılmış gediş", "cat_blunder": "Kobud səhv"}, "nl": {"soundOn": "Geluid aan", "soundOff": "Geluid uit", "lang": "Taal", "tagline": "1–3600 ELO · zetclassificatie in Chess.com-stijl · WTS STUDIOS", "engineLoading": "Engine laden…", "engineMissing": "Stockfish niet gevonden", "enginePrefix": "Engine", "tabPlay": "Spelen", "tabAnalysis": "Analyse", "tabThemes": "Thema's", "tabSaved": "Opgeslagen partijen", "tabStats": "Statistieken", "you": "Jij", "opponent": "Tegenstander", "newGame": "Nieuwe partij", "restart": "Opnieuw beginnen", "saveGame": "Partij opslaan", "resign": "Opgeven", "offerDraw": "Remise aanbieden", "undo": "Zet terugnemen", "flip": "Bord draaien", "white": "Wit", "black": "Zwart", "playEngine": "Engine laten zetten", "loadFen": "FEN laden", "copyFen": "FEN kopiëren", "copyPgn": "PGN kopiëren", "timedMode": "Tijdcontrole", "customTime": "Eigen tijd", "minutes": "Minuten", "increment": "Increment (sec)", "apply": "Toepassen", "unlimited": "Onbeperkt", "bullet": "Bullet", "blitz": "Blitz", "classical": "Klassiek", "unrated": "Ongerangschikt", "openingPicker": "Openingskeuze", "searchOpenings": "Opening zoeken: Italiaans, Siciliaans, ECO…", "game": "Partij", "moveList": "Zettenlijst", "classification": "Classificatie", "whiteAcc": "Nauwkeurigheid wit", "blackAcc": "Nauwkeurigheid zwart", "movePriority": "Zetprioriteit", "priorityHint": "Klik: toevoegen of verwijderen. Dubbelklik: alleen dit type kiezen.", "analyzeSuggest": "Analyseren / voorstel", "naturalAuto": "Natuurlijk (Auto)", "candidates": "Kandidaatzetten", "noAnalysis": "Nog geen analyse.", "boardTheme": "Bordthema", "pieceTheme": "Stukthema", "eloHistory": "ELO-geschiedenis", "results": "Resultaten", "moveTypes": "Zettypen", "resetStats": "Statistieken resetten", "resetConfirm": "Statistieken resetten?", "savedGames": "Opgeslagen partijen", "noSaved": "Nog geen opgeslagen partijen.", "gameOver": "Partij afgelopen", "draw": "Remise", "analyze": "Analyseren", "rematch": "Revanche", "mainMenu": "Hoofdmenu", "backToGame": "Terug naar de partij", "close": "Sluiten", "queen": "Dame", "rook": "Toren", "bishop": "Loper", "knight": "Paard", "peak": "Hoogste", "gamesWord": "partijen", "total": "Totaal", "winPct": "Winst", "drawPct": "Remise", "lossPct": "Verlies", "avgAcc": "Gem. nauwkeurigheid", "streak": "Reeks", "bestStreak": "Beste reeks", "all": "Alle", "noRated": "Nog geen gewaardeerde partijen.", "noMoves": "Nog geen zetten.", "review": "Terugkijken", "movesWord": "zetten", "accuracy": "Nauwkeurigheid", "inspect": "Bekijken / analyseren", "downloadPgn": "PGN downloaden", "del": "Verwijderen", "savedOk": "Partij opgeslagen.", "copied": "Gekopieerd.", "thinking": "CustomFish denkt na…", "analyzing": "Bezig met analyseren…", "analyzingGame": "Partij wordt geanalyseerd…", "suggestion": "Voorstel", "turnWhite": "Aan zet: Wit", "turnBlack": "Aan zet: Zwart", "resultWord": "Uitslag", "check": "Schaak!", "whiteWins": "Wit wint", "blackWins": "Zwart wint", "checkmate": "Schaakmat", "stalemate": "Pat", "repetition": "Driemaal dezelfde stelling", "fifty": "50-zettenregel", "insufficient": "Onvoldoende materiaal", "resignReason": "Opgave", "agreedDraw": "Remise door overeenkomst", "timeout": "Tijd om", "timeoutInsufficient": "Tijd om — onvoldoende materiaal", "drawDeclined": "CustomFish wees het remiseaanbod af — de partij gaat door.", "drawAccepted": "CustomFish accepteerde het remiseaanbod.", "invalidFen": "Ongeldige FEN", "up": "Omhoog", "down": "Omlaag", "remove": "Verwijderen", "toStart": "Begin", "prev": "Vorige", "next": "Volgende", "toEnd": "Einde", "book": "Boek", "noAnalyzeMoves": "Geen zetten om te analyseren.", "analysisDone": "Analyse voltooid.", "savedGame": "Opgeslagen partij", "standardStart": "Beginstand", "move": "Zet", "kind": "Type", "value": "Waarde", "loss": "Verlies", "auto": "Natuurlijk (volgens ELO)", "cat_brilliant": "Briljant", "cat_great": "Geweldig", "cat_complex": "Complex", "cat_book": "Boek", "cat_best": "Beste", "cat_excellent": "Uitstekend", "cat_good": "Goed", "cat_inaccuracy": "Onnauwkeurigheid", "cat_mistake": "Fout", "cat_miss": "Gemiste zet", "cat_blunder": "Blunder"}};
+var lastStatusRaw = "";
+function t(key){
+  var pack = I18N[uiLang] || I18N.tr;
+  if(pack && pack[key] != null) return pack[key];
+  return (I18N.tr && I18N.tr[key]) || key;
+}
+function catLabel(id){
+  if(id === "auto") return t("auto");
+  var key = "cat_" + id;
+  var pack = I18N[uiLang] || I18N.tr;
+  if(pack && pack[key]) return pack[key];
+  return catInfo(id).tr || id;
+}
+function modeLabel(mode){
+  if(mode === "bullet") return t("bullet");
+  if(mode === "blitz") return t("blitz");
+  if(mode === "classical") return t("classical");
+  return t("unlimited");
+}
+function translatePhrase(text){
+  if(!text) return text;
+  var s = String(text);
+  var map = [
+    ["CustomFish düşünüyor…", "thinking"],
+    ["Analiz ediliyor…", "analyzing"],
+    ["Oyun analiz ediliyor…", "analyzingGame"],
+    ["Oyun kaydedildi.", "savedOk"],
+    ["Kopyalandı.", "copied"],
+    ["Geçersiz FEN", "invalidFen"],
+    ["Analiz edilecek hamle yok.", "noAnalyzeMoves"],
+    ["Sıra: Beyaz", "turnWhite"],
+    ["Sıra: Siyah", "turnBlack"],
+    ["CustomFish beraberlik teklifini reddetti — oyun devam ediyor.", "drawDeclined"],
+    ["CustomFish beraberlik teklifini kabul etti.", "drawAccepted"],
+    ["Şah!", "check"],
+    ["Pat — berabere", "stalemate"],
+    ["Yetersiz Materyal — berabere", "insufficient"],
+    ["Üç Kez Konum Tekrarı — berabere", "repetition"],
+    ["50 Hamle Kuralı — berabere", "fifty"],
+    ["Berabere — Anlaşmalı Beraberlik", "agreedDraw"],
+    ["Berabere — Süre Bitti (Yetersiz Materyal)", "timeoutInsufficient"],
+    ["Şah Mat! Beyaz kazandı", "checkmate"],
+    ["Şah Mat! Siyah kazandı", "checkmate"]
+  ];
+  for(var i=0;i<map.length;i++){
+    if(s === map[i][0]) return t(map[i][1]);
+  }
+  if(s.indexOf("Şah Mat! Beyaz kazandı") === 0) return t("checkmate") + " — " + t("whiteWins");
+  if(s.indexOf("Şah Mat! Siyah kazandı") === 0) return t("checkmate") + " — " + t("blackWins");
+  if(s.indexOf("Beyaz Kazandı — Terk") === 0) return t("whiteWins") + " — " + t("resignReason");
+  if(s.indexOf("Siyah Kazandı — Terk") === 0) return t("blackWins") + " — " + t("resignReason");
+  if(s.indexOf("Beyaz Kazandı — Süre Bitti") === 0) return t("whiteWins") + " — " + t("timeout");
+  if(s.indexOf("Siyah Kazandı — Süre Bitti") === 0) return t("blackWins") + " — " + t("timeout");
+  if(s.indexOf("Öneri: ") === 0) return t("suggestion") + ": " + s.slice(7);
+  if(s.indexOf("Analiz tamam.") === 0) return t("analysisDone") + s.slice("Analiz tamam.".length).replace("Beyaz", t("white")).replace("Siyah", t("black"));
+  if(s.indexOf("Hata: ") === 0) return s;
+  return s;
+}
+function translateWinner(text){
+  if(text === "Beyaz Kazandı") return t("whiteWins");
+  if(text === "Siyah Kazandı") return t("blackWins");
+  if(text === "Berabere") return t("draw");
+  return translatePhrase(text);
+}
+function translateReason(text){
+  var map = {
+    "Şah Mat":"checkmate", "Pat":"stalemate", "Üç Kez Konum Tekrarı":"repetition",
+    "50 Hamle Kuralı":"fifty", "Yetersiz Materyal":"insufficient", "Terk":"resignReason",
+    "Anlaşmalı Beraberlik":"agreedDraw", "Süre Bitti":"timeout",
+    "Süre Bitti (Yetersiz Materyal)":"timeoutInsufficient"
+  };
+  if(map[text]) return t(map[text]);
+  return translatePhrase(text);
+}
+function translateEloBadge(text){
+  if(!text) return "";
+  if(text === "Süresiz (Derecesiz)") return t("unlimited") + " (" + t("unrated") + ")";
+  return String(text).replace("Klasik", t("classical")).replace("Süresiz", t("unlimited")).replace("Bullet", t("bullet")).replace("Blitz", t("blitz"));
+}
+function applyStaticI18n(){
+  document.documentElement.lang = uiLang;
+  document.title = "CustomFish v4.1";
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    el.textContent = t(el.getAttribute("data-i18n"));
+  });
+  document.querySelectorAll("[data-i18n-title]").forEach(function(el){
+    el.title = t(el.getAttribute("data-i18n-title"));
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(function(el){
+    el.placeholder = t(el.getAttribute("data-i18n-placeholder"));
+  });
+  var sel = $("langSelect");
+  if(sel){
+    sel.title = t("lang");
+    sel.setAttribute("aria-label", t("lang"));
+    sel.value = uiLang;
+  }
+}
+function refreshLocalizedUi(){
+  applyStaticI18n();
+  setSoundButton();
+  if(typeof renderClocks === "function") renderClocks();
+  if(typeof renderMoves === "function") renderMoves();
+  if(typeof renderSummary === "function") renderSummary();
+  if(typeof renderPriority === "function") renderPriority();
+  if(typeof renderThemePickers === "function") renderThemePickers();
+  if(typeof renderTcPresets === "function") renderTcPresets();
+  if(typeof refreshTcLabel === "function") refreshTcLabel();
+  if(typeof loadStats === "function") loadStats();
+  if(typeof loadSavedList === "function") loadSavedList();
+  if(boardState && boardState.status){
+    $("endTitle").textContent = translatePhrase(boardState.status);
+  }
+  if($("endSub") && boardState && boardState.result && (boardState.game_over || manualEnd)){
+    $("endSub").textContent = t("resultWord") + ": " + boardState.result;
+  }
+  if(lastStatusRaw) $("statusLine").textContent = translatePhrase(lastStatusRaw);
+  var modal = $("gameOverModal");
+  if(modal && modal.classList.contains("show") && typeof winnerFromState === "function"){
+    var info = winnerFromState();
+    if(info){
+      $("modalWinner").textContent = translateWinner(info.winner);
+      $("modalReason").textContent = translateReason(info.reason);
+    }
+    if($("modalElo")) $("modalElo").textContent = translateEloBadge(lastEloBadge);
+  }
+  if(reviewMode && $("reviewLabel")){
+    var hist = reviewSource || moveHistory;
+    $("reviewLabel").textContent = t("review") + ": " + reviewPly + " / " + hist.length;
+  }
+}
+function setLanguage(code, persist){
+  if(!I18N[code]) code = "tr";
+  uiLang = code;
+  if(persist !== false){
+    try{ localStorage.setItem("customfish.lang", code); }catch(e){}
+  }
+  refreshLocalizedUi();
+}
+function bindLanguage(){
+  var sel = $("langSelect");
+  if(!sel) return;
+  sel.innerHTML = "";
+  LANGS.forEach(function(item){
+    var opt = document.createElement("option");
+    opt.value = item.code;
+    opt.textContent = item.name;
+    sel.appendChild(opt);
+  });
+  var saved = "tr";
+  try{ saved = localStorage.getItem("customfish.lang") || "tr"; }catch(e){}
+  if(!I18N[saved]) saved = "tr";
+  sel.value = saved;
+  sel.onchange = function(){ setLanguage(sel.value, true); };
+  setLanguage(saved, false);
+}
+
+
+var THEME_NAMES = {
+  en:{walnut:"Walnut Wood",green:"Classic Green",brown:"Classic Brown",icy:"Ice Blue",tournament:"Tournament",slate:"Slate",glass:"Glass",purple:"Purple",oak:"Oak Wood",mahogany:"Mahogany",marble:"Marble",emerald:"Emerald",ocean:"Ocean",midnight:"Midnight",sand:"Desert Sand",coral:"Coral",rosewood:"Rosewood",neon:"Cyber Dark",newspaper:"Newspaper",bubblegum:"Pastel Pink",classic:"Classic Chess.com",neo:"Neo",wood:"Carved Wood",minimal:"Minimal",tournamentp:"Tournament Staunton",gold:"Gold & Obsidian",royalp:"Royal Blue",crimson:"Crimson & Bone",cyber:"Cyber Neon",pixel:"Retro Pixel",sketch:"Pencil Sketch",flat:"Flat High Contrast",bronze:"Bronze & Silver",forest:"Forest",shadow:"Shadow & Gold",pastel:"Pastel",outline:"Outline"},
+  ru:{walnut:"Орех",green:"Классический зелёный",brown:"Классический коричневый",icy:"Ледяной синий",tournament:"Турнирная",slate:"Тёмно-серый",glass:"Стекло",purple:"Фиолетовый",oak:"Дуб",mahogany:"Махагон",marble:"Мрамор",emerald:"Изумруд",ocean:"Океан",midnight:"Полночь",sand:"Песок",coral:"Коралл",rosewood:"Палисандр",neon:"Кибер-тёмный",newspaper:"Газета",bubblegum:"Пастельно-розовый",classic:"Классика Chess.com",neo:"Нео",wood:"Резная древесина",minimal:"Минимал",gold:"Золото и обсидиан",crimson:"Багровый и кость",cyber:"Кибер-неон",pixel:"Ретро-пиксель",sketch:"Карандаш",flat:"Плоский контраст",bronze:"Бронза и серебро",forest:"Лес",shadow:"Тень и золото",pastel:"Пастель",outline:"Контур"},
+  es:{walnut:"Nogal",green:"Verde clásico",brown:"Marrón clásico",icy:"Azul hielo",tournament:"Torneo",slate:"Gris oscuro",glass:"Cristal",purple:"Morado",oak:"Roble",mahogany:"Caoba",marble:"Mármol",emerald:"Esmeralda",ocean:"Océano",midnight:"Medianoche",sand:"Arena",coral:"Coral",rosewood:"Palisandro",neon:"Ciber oscuro",newspaper:"Periódico",bubblegum:"Rosa pastel",classic:"Clásico Chess.com",neo:"Neo",wood:"Madera tallada",minimal:"Minimal",gold:"Oro y obsidiana",crimson:"Carmesí y hueso",cyber:"Ciber neón",pixel:"Píxel retro",sketch:"Boceto",flat:"Alto contraste",bronze:"Bronce y plata",forest:"Bosque",shadow:"Sombra y oro",pastel:"Pastel",outline:"Contorno"},
+  de:{walnut:"Walnuss",green:"Klassisches Grün",brown:"Klassisches Braun",icy:"Eisblau",tournament:"Turnier",slate:"Schiefer",glass:"Glas",purple:"Lila",oak:"Eiche",mahogany:"Mahagoni",marble:"Marmor",emerald:"Smaragd",ocean:"Ozean",midnight:"Mitternacht",sand:"Wüstensand",coral:"Koralle",rosewood:"Palisander",neon:"Cyber Dunkel",newspaper:"Zeitung",bubblegum:"Pastellrosa",classic:"Klassisch Chess.com",neo:"Neo",wood:"Geschnitztes Holz",minimal:"Minimal",gold:"Gold & Obsidian",crimson:"Karmesin & Knochen",cyber:"Cyber-Neon",pixel:"Retro-Pixel",sketch:"Bleistift",flat:"Flacher Kontrast",bronze:"Bronze & Silber",forest:"Wald",shadow:"Schatten & Gold",pastel:"Pastell",outline:"Umriss"},
+  fr:{walnut:"Noyer",green:"Vert classique",brown:"Brun classique",icy:"Bleu glace",tournament:"Tournoi",slate:"Ardoise",glass:"Verre",purple:"Violet",oak:"Chêne",mahogany:"Acajou",marble:"Marbre",emerald:"Émeraude",ocean:"Océan",midnight:"Minuit",sand:"Sable",coral:"Corail",rosewood:"Palissandre",neon:"Cyber sombre",newspaper:"Journal",bubblegum:"Rose pastel",classic:"Classique Chess.com",neo:"Néo",wood:"Bois sculpté",minimal:"Minimal",gold:"Or et obsidienne",crimson:"Cramoisi et os",cyber:"Cyber néon",pixel:"Pixel rétro",sketch:"Crayon",flat:"Contraste plat",bronze:"Bronze et argent",forest:"Forêt",shadow:"Ombre et or",pastel:"Pastel",outline:"Contour"},
+  az:{walnut:"Qoz ağacı",green:"Klassik yaşıl",brown:"Klassik qəhvəyi",icy:"Buz mavisi",tournament:"Turnir",slate:"Tünd boz",glass:"Şüşə",purple:"Bənövşəyi",oak:"Palıd",mahogany:"Qırmızı ağac",marble:"Mərmər",emerald:"Zümrüd",ocean:"Okean",midnight:"Gecə yarısı",sand:"Səhra qumu",coral:"Mərcan",rosewood:"Qızılgül ağacı",neon:"Kiber tünd",newspaper:"Qəzet",bubblegum:"Pastel çəhrayı",classic:"Klassik Chess.com",neo:"Neo",wood:"Oyma taxta",minimal:"Minimal",gold:"Qızıl və obsidian",crimson:"Qırmızı və sümük",cyber:"Kiber neon",pixel:"Retro piksel",sketch:"Karandaş",flat:"Yüksək kontrast",bronze:"Bürünc və gümüş",forest:"Meşə",shadow:"Kölgə və qızıl",pastel:"Pastel",outline:"Kontur"},
+  nl:{walnut:"Walnoot",green:"Klassiek groen",brown:"Klassiek bruin",icy:"IJsblauw",tournament:"Toernooi",slate:"Leigrijs",glass:"Glas",purple:"Paars",oak:"Eiken",mahogany:"Mahonie",marble:"Marmer",emerald:"Smaragd",ocean:"Oceaan",midnight:"Middernacht",sand:"Woestijnzand",coral:"Koraal",rosewood:"Palissander",neon:"Cyber donker",newspaper:"Krant",bubblegum:"Pastelroze",classic:"Klassiek Chess.com",neo:"Neo",wood:"Gesneden hout",minimal:"Minimaal",gold:"Goud & obsidiaan",crimson:"Karmozijn & been",cyber:"Cyberneon",pixel:"Retropixel",sketch:"Potlood",flat:"Vlak hoog contrast",bronze:"Brons & zilver",forest:"Bos",shadow:"Schaduw & goud",pastel:"Pastel",outline:"Omtrek"}
+};
+function themeLabel(theme, kind){
+  if(uiLang === "tr") return theme.tr;
+  var pack = THEME_NAMES[uiLang] || {};
+  if(kind === "piece" && theme.id === "tournament" && pack.tournamentp) return pack.tournamentp;
+  if(kind === "piece" && theme.id === "royal" && pack.royalp) return pack.royalp;
+  return pack[theme.id] || theme.tr;
+}
+
 function unlockAudio(){
   try{
     if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1466,7 +1656,7 @@ function playMoveSounds(info, ended){
 }
 function setSoundButton(){
   var b = $("soundToggle");
-  if(b) b.textContent = soundOn ? "Ses Açık" : "Ses Kapalı";
+  if(b) b.textContent = soundOn ? t("soundOn") : t("soundOff");
 }
 
 function $(id){ return document.getElementById(id); }
@@ -1489,7 +1679,7 @@ async function api(path, body){
   if(!r.ok || j.ok === false) throw new Error(j.error || ("HTTP " + r.status));
   return j;
 }
-function setStatus(t){ $("statusLine").textContent = t || ""; }
+function setStatus(txt){ lastStatusRaw = txt || ""; $("statusLine").textContent = translatePhrase(lastStatusRaw); }
 
 function badgeSvg(id, size){
   var c = catInfo(id);
@@ -1685,7 +1875,8 @@ function renderBanner(){
   if((boardState.game_over || manualEnd) && boardState.status){
     ban.classList.add("show");
     $("endTitle").textContent = boardState.status;
-    $("endSub").textContent = boardState.result ? ("Sonuç: " + boardState.result) : "";
+    $("endTitle").textContent = translatePhrase(boardState.status);
+    $("endSub").textContent = boardState.result ? (t("resultWord") + ": " + boardState.result) : "";
   }else{
     ban.classList.remove("show");
   }
@@ -1790,7 +1981,7 @@ function showPromotion(to, opts){
     if(!opts.some(function(m){ return m.promotion === p; })) return;
     var btn = document.createElement("button");
     btn.type = "button";
-    btn.title = {q:"Vezir", r:"Kale", b:"Fil", n:"At"}[p];
+    btn.title = {q:t("queen"), r:t("rook"), b:t("bishop"), n:t("knight")}[p];
     btn.innerHTML = pieceSvg(white ? p.toUpperCase() : p);
     btn.onclick = function(){
       box.style.display = "none";
@@ -1924,12 +2115,12 @@ async function engineMove(){
 function showResult(res){
   var c = res.category;
   var id = res.category_id || (c && c.id);
-  $("explain").innerHTML = '<span class="mini">' + badgeSvg(id, 22) + '</span><div><b>' + esc(res.move_san) + "</b> — " + esc(c.tr) + " (" + esc(c.en) + "). " + esc(res.explanation) + ' <span class="small">' + esc(res.note || "") + (res.fallback ? " (yedek seçim)" : "") + "</span></div>";
+  $("explain").innerHTML = '<span class="mini">' + badgeSvg(id, 22) + '</span><div><b>' + esc(res.move_san) + "</b> — " + esc(catLabel(c.id)) + " (" + esc(c.en) + "). " + esc(res.explanation) + ' <span class="small">' + esc(res.note || "") + (res.fallback ? " (yedek seçim)" : "") + "</span></div>";
   var rows = (res.candidates || []).map(function(t){
     var tid = t.category && t.category.id;
-    return '<tr class="' + (t.chosen ? "chosen" : "") + '"><td>' + (t.chosen ? "▶ " : "") + esc(t.san) + '</td><td><span class="mini">' + badgeSvg(tid, 18) + "</span> " + esc(t.category.tr) + "</td><td>" + esc(t.eval_text) + "</td><td>" + esc(t.loss) + "</td></tr>";
+    return '<tr class="' + (t.chosen ? "chosen" : "") + '"><td>' + (t.chosen ? "▶ " : "") + esc(t.san) + '</td><td><span class="mini">' + badgeSvg(tid, 18) + "</span> " + esc(catLabel(tid)) + "</td><td>" + esc(t.eval_text) + "</td><td>" + esc(t.loss) + "</td></tr>";
   }).join("");
-  $("cands").innerHTML = "<table><tr><th>Hamle</th><th>Tür</th><th>Değer</th><th>Kayıp</th></tr>" + rows + "</table>";
+  $("cands").innerHTML = "<table><tr><th>" + t("move") + "</th><th>" + t("kind") + "</th><th>" + t("value") + "</th><th>" + t("loss") + "</th></tr>" + rows + "</table>";
 }
 
 async function analyze(){
@@ -1940,7 +2131,7 @@ async function analyze(){
     showResult(res);
     suggestion = res.move_uci;
     if(res.eval_white) setEval(res.eval_white);
-    setStatus("Öneri: " + res.move_san + " " + res.category.tr);
+    setStatus("Öneri: " + res.move_san + " " + catLabel(res.category_id || (res.category && res.category.id)));
   }catch(e){ setStatus("Hata: " + e.message); }
   busy = false; renderBoard();
 }
@@ -1976,9 +2167,9 @@ function renderMoves(){
   function cell(h){
     if(!h) return "<span></span>";
     var id = catIdOf(h.cls);
-    var bd = id ? '<span class="mini" title="' + esc((h.cls.explanation) || catInfo(id).tr) + '">' + badgeSvg(id, 18) + "</span>" : '<span class="small">…</span>';
+    var bd = id ? '<span class="mini" title="' + esc((h.cls.explanation) || catLabel(id)) + '">' + badgeSvg(id, 18) + "</span>" : '<span class="small">…</span>';
     var idx = hist.indexOf(h);
-    return '<span class="cell" data-ply="' + (idx + 1) + '" title="' + (h.by === "engine" ? "CustomFish" : (h.by === "book" ? "Kitap" : "Sen")) + '">' + esc(h.san) + " " + bd + "</span>";
+    return '<span class="cell" data-ply="' + (idx + 1) + '" title="' + (h.by === "engine" ? "CustomFish" : (h.by === "book" ? t("book") : t("you"))) + '">' + esc(h.san) + " " + bd + "</span>";
   }
   var i = 0;
   if(startBlack && hist.length){
@@ -1989,7 +2180,7 @@ function renderMoves(){
     html += '<div class="mv"><span class="small">' + num + '.</span>' + cell(hist[i]) + cell(hist[i + 1]) + "</div>";
     num++;
   }
-  el.innerHTML = html || '<div class="small">Henüz hamle yok.</div>';
+  el.innerHTML = html || '<div class="small">' + t("noMoves") + '</div>';
   el.querySelectorAll("[data-ply]").forEach(function(node){
     node.style.cursor = "pointer";
     node.onclick = function(){ enterReview(parseInt(node.getAttribute("data-ply"), 10), hist, baseFen); };
@@ -2019,7 +2210,7 @@ function renderSummary(){
     var wc = counts.white[id] || 0;
     var bc = counts.black[id] || 0;
     var col = c.color;
-    html += '<tr><td class="nm">' + esc(c.tr) + '</td><td class="cnt" style="color:' + col + '">' + wc + '</td><td class="ico"><span class="sumicon">' + badgeSvg(id, 24) + '</span></td><td class="cnt" style="color:' + col + '">' + bc + "</td></tr>";
+    html += '<tr><td class="nm">' + esc(catLabel(c.id)) + '</td><td class="cnt" style="color:' + col + '">' + wc + '</td><td class="ico"><span class="sumicon">' + badgeSvg(id, 24) + '</span></td><td class="cnt" style="color:' + col + '">' + bc + "</td></tr>";
   });
   $("sumTable").innerHTML = html;
 }
@@ -2030,7 +2221,7 @@ function renderPriority(){
   list.forEach(function(c){
     var el = document.createElement("span");
     el.className = "chip" + (priority.indexOf(c.id) >= 0 ? " on" : "");
-    el.innerHTML = '<span class="chipicon">' + badgeSvg(c.id, 20) + "</span>" + esc(c.tr);
+    el.innerHTML = '<span class="chipicon">' + badgeSvg(c.id, 20) + "</span>" + esc(catLabel(c.id));
     el.title = c.en || "";
     el.onclick = function(){
       if(c.id === "auto"){ priority = ["auto"]; }
@@ -2049,12 +2240,12 @@ function renderPriority(){
   priority.forEach(function(p, i){
     var c = catInfo(p);
     var li = document.createElement("li");
-    li.innerHTML = '<span class="idx">' + (i + 1) + '.</span><span class="mini">' + badgeSvg(p, 20) + '</span><span style="flex:1">' + esc(c.tr) + "</span>";
-    var up = document.createElement("button"); up.textContent = "▲"; up.title = "Yukarı";
+    li.innerHTML = '<span class="idx">' + (i + 1) + '.</span><span class="mini">' + badgeSvg(p, 20) + '</span><span style="flex:1">' + esc(catLabel(c.id)) + "</span>";
+    var up = document.createElement("button"); up.textContent = "▲"; up.title = t("up");
     up.onclick = function(){ if(i > 0){ var t = priority[i-1]; priority[i-1] = priority[i]; priority[i] = t; renderPriority(); } };
-    var dn = document.createElement("button"); dn.textContent = "▼"; dn.title = "Aşağı";
+    var dn = document.createElement("button"); dn.textContent = "▼"; dn.title = t("down");
     dn.onclick = function(){ if(i < priority.length - 1){ var t = priority[i+1]; priority[i+1] = priority[i]; priority[i] = t; renderPriority(); } };
-    var rm = document.createElement("button"); rm.textContent = "✕"; rm.title = "Kaldır";
+    var rm = document.createElement("button"); rm.textContent = "✕"; rm.title = t("remove");
     rm.onclick = function(){ priority.splice(i, 1); if(!priority.length) priority = ["auto"]; renderPriority(); };
     li.appendChild(up); li.appendChild(dn); li.appendChild(rm);
     ol.appendChild(li);
@@ -2189,7 +2380,7 @@ function renderThemePickers(){
       var light = (Math.floor(i/4) + (i%4)) % 2 === 0;
       cells += '<span style="background:' + (light ? t.light : t.dark) + '"></span>';
     }
-    el.innerHTML = '<div class="prev">' + cells + '</div><div class="cap">' + esc(t.tr) + "</div>";
+    el.innerHTML = '<div class="prev">' + cells + '</div><div class="cap">' + esc(themeLabel(t, "board")) + "</div>";
     el.onclick = function(){ boardTheme = t.id; applyThemes(); };
     bt.appendChild(el);
   });
@@ -2198,7 +2389,7 @@ function renderThemePickers(){
     var el = document.createElement("button");
     el.type = "button";
     el.className = "ptheme" + (pieceTheme === t.id ? " on" : "");
-    el.innerHTML = '<div class="prow"><span>' + pieceSvg("N", t.id) + '</span><span>' + pieceSvg("q", t.id) + '</span><span>' + pieceSvg("K", t.id) + '</span></div><div class="cap">' + esc(t.tr) + "</div>";
+    el.innerHTML = '<div class="prow"><span>' + pieceSvg("N", t.id) + '</span><span>' + pieceSvg("q", t.id) + '</span><span>' + pieceSvg("K", t.id) + '</span></div><div class="cap">' + esc(themeLabel(t, "piece")) + "</div>";
     el.onclick = function(){ pieceTheme = t.id; applyThemes(); };
     pt.appendChild(el);
   });
@@ -2260,7 +2451,7 @@ async function showPly(ply){
   renderMoves();
   renderSummaryFor(hist);
   drawArrows();
-  $("reviewLabel").textContent = reviewMode ? ("İnceleme: " + ply + " / " + hist.length) : "";
+  $("reviewLabel").textContent = reviewMode ? (t("review") + ": " + ply + " / " + hist.length) : "";
   if(ply > 0 && hist[ply-1].eval) setEval(hist[ply-1].eval);
   else updateEval();
 }
@@ -2396,18 +2587,18 @@ async function loadSavedList(){
     }catch(err){
       games = readMirror();
     }
-    if(!games.length){ box.innerHTML = "Henüz kayıt yok."; return; }
+    if(!games.length){ box.innerHTML = t("noSaved"); return; }
     box.innerHTML = "";
     games.forEach(function(g){
       var d = document.createElement("div");
       d.className = "saved";
-      d.innerHTML = "<b>" + esc(g.name || g.opening_name || "Oyun") + "</b><div class='small'>" + esc(g.date || "") + " · " + esc(g.result || "*") + " · " + esc(g.move_count) + " hamle · Doğruluk " + esc(g.accuracy_white == null ? "—" : g.accuracy_white) + " / " + esc(g.accuracy_black == null ? "—" : g.accuracy_black) + "</div>";
+      d.innerHTML = "<b>" + esc(g.name || g.opening_name || t("game")) + "</b><div class='small'>" + esc(g.date || "") + " · " + esc(g.result || "*") + " · " + esc(g.move_count) + " " + t("movesWord") + " · " + t("accuracy") + " " + esc(g.accuracy_white == null ? "—" : g.accuracy_white) + " / " + esc(g.accuracy_black == null ? "—" : g.accuracy_black) + "</div>";
       var row = document.createElement("div"); row.className = "row";
-      var b1 = document.createElement("button"); b1.textContent = "İncele / Analiz Et";
+      var b1 = document.createElement("button"); b1.textContent = t("inspect");
       b1.onclick = function(){ openSaved(g.id, true); };
-      var b2 = document.createElement("button"); b2.textContent = "PGN İndir";
+      var b2 = document.createElement("button"); b2.textContent = t("downloadPgn");
       b2.onclick = function(){ downloadPgn(g.id); };
-      var b3 = document.createElement("button"); b3.textContent = "Sil";
+      var b3 = document.createElement("button"); b3.textContent = t("del");
       b3.onclick = function(){ deleteSaved(g.id); };
       row.appendChild(b1); row.appendChild(b2); row.appendChild(b3);
       d.appendChild(row);
@@ -2472,7 +2663,7 @@ function bindTimeControls(){
     setTimeControl(m, inc, true, "custom");
   };
   $("statsReset").onclick = async function(){
-    if(!window.confirm("İstatistikler sıfırlansın mı?")) return;
+    if(!window.confirm(t("resetConfirm"))) return;
     await api("/api/stats/reset", {});
     loadStats();
   };
@@ -2487,8 +2678,8 @@ function accuracyText(side){
 function showGameOverModal(winnerText, reasonText){
   var modal = $("gameOverModal");
   if(!modal) return;
-  $("modalWinner").textContent = winnerText || "Berabere";
-  $("modalReason").textContent = reasonText || "";
+  $("modalWinner").textContent = translateWinner(winnerText || "Berabere");
+  $("modalReason").textContent = translateReason(reasonText || "");
   $("modalAccW").textContent = accuracyText("white");
   $("modalAccB").textContent = accuracyText("black");
   modal.classList.add("show");
@@ -2596,11 +2787,11 @@ function renderClocks(){
     var nameEl = $(which === "top" ? "topClockName" : "botClockName");
     var eloEl = $(which === "top" ? "topEloBadge" : "botEloBadge");
     var isUser = side === userSide;
-    nameEl.textContent = isUser ? "Sen" : "CustomFish";
+    nameEl.textContent = isUser ? t("you") : "CustomFish";
     var mode = timeControl.mode;
     var eloTxt = "";
-    if(mode === "unlimited") eloTxt = "Süresiz";
-    else if(isUser) eloTxt = (mode === "classical" ? "Klasik" : mode === "bullet" ? "Bullet" : "Blitz") + " " + (playerRatings[mode] || 1200);
+    if(mode === "unlimited") eloTxt = t("unlimited");
+    else if(isUser) eloTxt = modeLabel(mode) + " " + (playerRatings[mode] || 1200);
     else eloTxt = "ELO " + elo();
     eloEl.textContent = eloTxt;
     timeEl.textContent = formatClock(clocks[side]);
@@ -2665,15 +2856,25 @@ function setTimeControl(base, inc, enabled, presetId){
   var cat = tcCategory(base, inc, enabled);
   timeControl = {enabled: !!enabled && cat.mode !== "unlimited", baseMin: Number(base)||0, incSec: Number(inc)||0, mode: cat.mode, label: enabled && cat.mode !== "unlimited" ? (base + "+" + inc) : "Süresiz"};
   try{ localStorage.setItem("customfish.timeControl", JSON.stringify(timeControl)); }catch(e){}
-  $("tcLabel").textContent = timeControl.enabled ? (timeControl.label + " · " + cat.tr + " ELO") : "Süresiz · Derecesiz";
+  refreshTcLabel();
   document.querySelectorAll("#tcPresets button").forEach(function(b){ b.classList.toggle("on", b.dataset.tc === presetId); });
   resetClocks();
 }
+
+function refreshTcLabel(){
+  if(!$("tcLabel")) return;
+  if(timeControl.enabled){
+    $("tcLabel").textContent = timeControl.label + " · " + modeLabel(timeControl.mode) + " ELO";
+  }else{
+    $("tcLabel").textContent = t("unlimited") + " · " + t("unrated");
+  }
+}
+
 function renderTcPresets(){
   var box = $("tcPresets");
   if(!box) return;
   var presets = [
-    {id:"unlimited", label:"Süresiz", base:0, inc:0, enabled:false},
+    {id:"unlimited", label:t("unlimited"), base:0, inc:0, enabled:false},
     {id:"1+0", label:"1+0", base:1, inc:0, enabled:true},
     {id:"1+1", label:"1+1", base:1, inc:1, enabled:true},
     {id:"2+1", label:"2+1", base:2, inc:1, enabled:true},
@@ -2692,7 +2893,10 @@ function renderTcPresets(){
     var b = document.createElement("button");
     b.type = "button";
     b.dataset.tc = pr.id;
-    b.textContent = pr.label;
+    b.textContent = pr.id === "unlimited" ? t("unlimited") : pr.label;
+    var currentId = timeControl.enabled ? timeControl.label : "unlimited";
+    if(currentId === pr.id || (pr.id !== "unlimited" && timeControl.enabled && (timeControl.baseMin + "+" + timeControl.incSec) === pr.id)) b.classList.add("on");
+    if(pr.id === "unlimited" && !timeControl.enabled) b.classList.add("on");
     b.onclick = function(){ setTimeControl(pr.base, pr.inc, pr.enabled, pr.id); };
     box.appendChild(b);
   });
@@ -2740,7 +2944,7 @@ async function recordFinishedGame(){
     lastEloBadge = res.badge || "";
     var el = $("modalElo");
     if(el){
-      el.textContent = lastEloBadge;
+      el.textContent = translateEloBadge(lastEloBadge);
       el.className = "eloDelta" + (res.delta > 0 ? " up" : (res.delta < 0 ? " down" : ""));
     }
     if(res.mode && res.elo_after != null) playerRatings[res.mode] = res.elo_after;
@@ -2749,7 +2953,7 @@ async function recordFinishedGame(){
   }catch(e){ resultRecorded = false; }
 }
 function chartSvg(values){
-  if(!values || !values.length) return '<div class="small" style="padding:12px">Henüz dereceli oyun yok.</div>';
+  if(!values || !values.length) return '<div class="small" style="padding:12px">' + t("noRated") + '</div>';
   var w=320, h=110, min=Math.min.apply(null, values), max=Math.max.apply(null, values);
   if(min === max){ min -= 20; max += 20; }
   var pts = values.map(function(v,i){
@@ -2766,15 +2970,15 @@ async function loadStats(){
     ["bullet","blitz","classical"].forEach(function(m){ if(ratings[m]) playerRatings[m] = ratings[m].elo; });
     var cards = $("eloCards");
     if(cards){
-      cards.innerHTML = [["bullet","Bullet"],["blitz","Blitz"],["classical","Klasik"]].map(function(pair){
+      cards.innerHTML = [["bullet", t("bullet")],["blitz", t("blitz")],["classical", t("classical")]].map(function(pair){
         var r = ratings[pair[0]] || {elo:1200, peak:1200, games:0, wins:0, draws:0, losses:0};
-        return '<div class="eloCard"><span class="small">'+pair[1]+'</span><b>'+r.elo+'</b><div class="small">En Yüksek '+r.peak+'</div><div class="small">'+r.games+' oyun · '+r.wins+'/'+r.draws+'/'+r.losses+'</div></div>';
+        return '<div class="eloCard"><span class="small">'+pair[1]+'</span><b>'+r.elo+'</b><div class="small">' + t("peak") + ' '+r.peak+'</div><div class="small">'+r.games+' ' + t("gamesWord") + ' · '+r.wins+'/'+r.draws+'/'+r.losses+'</div></div>';
       }).join("");
     }
     var cm = $("chartModes");
     if(cm){
       cm.innerHTML = "";
-      [["bullet","Bullet"],["blitz","Blitz"],["classical","Klasik"]].forEach(function(pair){
+      [["bullet", t("bullet")],["blitz", t("blitz")],["classical", t("classical")]].forEach(function(pair){
         var b=document.createElement("button"); b.textContent=pair[1];
         if(chartMode===pair[0]) b.classList.add("active");
         b.onclick=function(){ chartMode=pair[0]; loadStats(); };
@@ -2785,7 +2989,7 @@ async function loadStats(){
     var ff = $("statsFilters");
     if(ff){
       ff.innerHTML = "";
-      [["all","Tümü"],["bullet","Bullet"],["blitz","Blitz"],["classical","Klasik"],["unlimited","Süresiz"]].forEach(function(pair){
+      [["all", t("all")],["bullet", t("bullet")],["blitz", t("blitz")],["classical", t("classical")],["unlimited", t("unlimited")]].forEach(function(pair){
         var b=document.createElement("button"); b.textContent=pair[1];
         if(statsFilter===pair[0]) b.classList.add("active");
         b.onclick=function(){ statsFilter=pair[0]; loadStats(); };
@@ -2793,16 +2997,16 @@ async function loadStats(){
       });
     }
     if($("statsMetrics")){
-      $("statsMetrics").innerHTML = "Toplam " + res.total + " · Galibiyet %" + res.win_pct + " · Beraberlik %" + res.draw_pct + " · Mağlubiyet %" + res.loss_pct +
-        " · Ort. doğruluk " + (res.avg_accuracy == null ? "—" : res.avg_accuracy) +
-        " · Seri " + res.current_streak + " · En iyi seri " + res.best_streak;
+      $("statsMetrics").innerHTML = t("total") + " " + res.total + " · " + t("winPct") + " %" + res.win_pct + " · " + t("drawPct") + " %" + res.draw_pct + " · " + t("lossPct") + " %" + res.loss_pct +
+        " · " + t("avgAcc") + " " + (res.avg_accuracy == null ? "—" : res.avg_accuracy) +
+        " · " + t("streak") + " " + res.current_streak + " · " + t("bestStreak") + " " + res.best_streak;
     }
     if($("wdlBar")){
       $("wdlBar").innerHTML = '<span style="width:'+res.win_pct+'%;background:#81b64c"></span><span style="width:'+res.draw_pct+'%;background:#bab7b2"></span><span style="width:'+res.loss_pct+'%;background:#ca3431"></span>';
     }
     var tb = $("lifeCats");
     if(tb){
-      var names = {brilliant:"Harika", great:"Çok iyi", complex:"Karmaşık", book:"Kitap", best:"En iyi", excellent:"Mükemmel", good:"İyi", inaccuracy:"Yanlışlık", mistake:"Hata", miss:"Kaçırılan hamle", blunder:"Büyük Hata"};
+      var names = {}; ["brilliant","great","complex","book","best","excellent","good","inaccuracy","mistake","miss","blunder"].forEach(function(id){ names[id] = catLabel(id); });
       tb.innerHTML = (res.categories || []).map(function(c){
         return '<tr><td class="nm">'+(names[c.id]||c.id)+'</td><td class="ico"><span class="sumicon">'+badgeSvg(c.id, 24)+'</span></td><td class="cnt">'+c.count+'</td><td class="cnt">%'+c.pct+'</td></tr>';
       }).join("");
@@ -2824,8 +3028,8 @@ async function init(){
     catList = meta.categories || [];
     summaryOrder = meta.summary_order || [];
     var badge = $("engineBadge");
-    if(meta.ok){ badge.textContent = "Motor: " + meta.engine; badge.title = meta.engine_path || ""; }
-    else { badge.textContent = "Stockfish bulunamadı"; badge.classList.add("err"); setStatus(meta.error); }
+    if(meta.ok){ badge.textContent = t("enginePrefix") + ": " + meta.engine; badge.title = meta.engine_path || ""; }
+    else { badge.textContent = t("engineMissing"); badge.classList.add("err"); setStatus(meta.error); }
   }catch(e){ setStatus(e.message); }
   try{
     var op = await api("/api/openings");
@@ -2870,6 +3074,7 @@ async function init(){
   setSoundButton();
   loadSavedList();
   bindTimeControls();
+  bindLanguage();
   $("undo").onclick = undo;
   $("flip").onclick = function(){ flipped = !flipped; renderBoard(); updateEval(); };
   $("sideW").onclick = function(){ userSide = "white"; flipped = false; $("sideW").classList.add("active"); $("sideB").classList.remove("active"); startOpening(currentOpening || "start"); };

@@ -1,4 +1,4 @@
-# CustomFish v4.0.0
+# CustomFish v4.1.0
 
 **Custom-strength chess engine & local analysis studio powered by official Stockfish 19.**
 Built by **WTS STUDIOS** (`tensai-61`).
@@ -8,6 +8,11 @@ CustomFish wraps the official Stockfish engine with a 1–3600 ELO strength scal
 > CustomFish is an independent project. It is not affiliated with, endorsed by, or connected to Chess.com. "Chess.com-style" only describes the look and the evaluation approach it is inspired by.
 
 ## Highlights
+
+### 8-language UI
+- The interface can be switched from the top bar between **TR, EN, RU, ES, DE, FR, AZ, NL** (Türkçe, English, Русский, Español, Deutsch, Français, Azərbaycanca, Nederlands).
+- The choice is stored in `localStorage` and defaults to Turkish. Changing language re-renders labels without resetting the current game.
+
 
 ### Official Stockfish 19 integration
 - All evaluation and move generation is done by the official Stockfish engine over UCI (via `python-chess`).

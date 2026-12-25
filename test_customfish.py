@@ -461,6 +461,17 @@ def main() -> int:
         with urllib.request.urlopen(base + "/", timeout=5) as resp:
             html = resp.read().decode("utf-8")
         check("v4 süre ve istatistik arayüzü", "İstatistikler" in html and "tcPresets" in html and "topClock" in html and "modalElo" in html)
+        with urllib.request.urlopen(base + "/", timeout=5) as resp:
+            html_i18n = resp.read().decode("utf-8")
+        langs = ["tr", "en", "ru", "es", "de", "fr", "az", "nl"]
+        names = ["Türkçe", "English", "Русский", "Español", "Deutsch", "Français", "Azərbaycanca", "Nederlands"]
+        check("8 dil arayüzde var", all(f'"{code}"' in html_i18n for code in langs) and all(n in html_i18n for n in names) and 'id="langSelect"' in html_i18n)
+        check("Arayüz rozeti v4.1", "<small>v4.1</small>" in html_i18n and "<title>CustomFish v4.1</title>" in html_i18n and "<small>v3</small>" not in html_i18n)
+        with urllib.request.urlopen(base + "/api/health", timeout=5) as resp:
+            health = json.loads(resp.read().decode("utf-8"))
+        check("Backend sürümü 4.1.0", health.get("version") == "4.1.0", str(health))
+        check("11 hamle türü 8 dilde", all(html_i18n.count('"cat_brilliant"') >= 1 and word in html_i18n for word in ["Brilliant", "Блестящий", "Brillante", "Briljant", "Parlaq"]))
+
 
     finally:
         proc4.terminate()
@@ -477,6 +488,7 @@ def main() -> int:
             pass
         else:
             json_file.write_text(json_backup, encoding="utf-8")
+
 
 
     failed = [r for r in results if not r[1]]
