@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+customfish.zip
+customfish_games.db
+saved_games.json
+engines/stockfish*
+engines/*.exe
+index_v2.html
